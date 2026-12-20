@@ -1,0 +1,19 @@
+{
+  "name": "explainer-video-remotion",
+  "owner": {
+    "name": "Yuri Vos"
+  },
+  "description": "Explainer videos with voice-over on top of the official Remotion plugin.",
+  "plugins": [
+    {
+      "name": "explainer-video-remotion",
+      "source": "./",
+      "description": "Explainer videos with voice-over on top of the official Remotion plugin: questions, house style, Piper test voice, ElevenLabs final voice.",
+      "category": "productivity",
+      "license": "Apache-2.0"
+    }
+  ],
+  "allowCrossMarketplaceDependenciesOn": [
+    "remotion"
+  ]
+}

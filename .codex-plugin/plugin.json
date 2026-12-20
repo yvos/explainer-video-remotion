@@ -1,0 +1,39 @@
+{
+  "name": "explainer-video-remotion",
+  "description": "Explainer videos with voice-over, built by the official Remotion skills. Adds the questions, a reusable house style, a free Piper test voice and the final ElevenLabs voice.",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "keywords": [
+    "remotion",
+    "video",
+    "explainer",
+    "uitlegvideo",
+    "voice-over",
+    "piper",
+    "elevenlabs",
+    "house-style"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.codex-mcp.json",
+  "interface": {
+    "displayName": "Explainer Video Remotion",
+    "shortDescription": "Explainer videos with Remotion, Piper and ElevenLabs",
+    "category": "Creativity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Maak met Remotion een uitlegvideo van dit document",
+      "Leg onze huisstijl vast voor uitlegvideo's"
+    ],
+    "brandColor": "#EC6707",
+    "composerIcon": "./assets/logo-square.svg",
+    "logo": "./assets/logo.svg"
+  },
+  "author": {
+    "name": "Yuri Vos"
+  },
+  "homepage": "https://github.com/yvos/explainer-video-remotion",
+  "repository": "https://github.com/yvos/explainer-video-remotion"
+}

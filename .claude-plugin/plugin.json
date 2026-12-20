@@ -1,0 +1,34 @@
+{
+  "name": "explainer-video-remotion",
+  "description": "Explainer videos with voice-over, built by the official Remotion skills. Adds only what Remotion has no skill for: the questions up front, a reusable house style, a free Piper test voice (Alex or Pim) and the final ElevenLabs voice, with a pronunciation list you can change afterwards.",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "keywords": [
+    "remotion",
+    "video",
+    "explainer",
+    "uitlegvideo",
+    "voice-over",
+    "piper",
+    "elevenlabs",
+    "house-style"
+  ],
+  "author": {
+    "name": "Yuri Vos"
+  },
+  "dependencies": [
+    "remotion@remotion"
+  ],
+  "userConfig": {
+    "elevenlabs_api_key": {
+      "type": "string",
+      "title": "ElevenLabs API key",
+      "description": "Only needed for the final voice. Leave empty to work with the free Piper test voice only. Create a key at https://elevenlabs.io/app/settings/api-keys (permission: Text to Speech, Voices read).",
+      "required": false,
+      "sensitive": true
+    }
+  },
+  "icon": "./.claude-plugin/icon.png",
+  "homepage": "https://github.com/yvos/explainer-video-remotion",
+  "repository": "https://github.com/yvos/explainer-video-remotion"
+}

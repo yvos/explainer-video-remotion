@@ -1,0 +1,62 @@
+# Voice-over
+
+Remotion has no text-to-speech skill, so this plugin supplies the audio through its `voiceover` MCP server. It only writes audio files and a manifest; Remotion decides how they are played, timed and captioned.
+
+## Files in the Remotion project
+
+**`voiceover/script.json`**: the narration, one entry per scene. Scene ids use letters, digits, `-` and `_` only, and match the scene ids in the composition.
+
+```json
+{
+  "language": "nl",
+  "scenes": [
+    { "id": "intro", "text": "Welkom! In twee minuten zie je hoe je je aanmeldt." },
+    { "id": "stap-1", "text": "Ga eerst naar de website van het HBO-loket." }
+  ]
+}
+```
+
+**`voiceover/uitspraak.json`**: how words must be spoken. Whole words only, case-sensitive. A value is a string for every engine, or per engine:
+
+```json
+{
+  "HBO": "haa-bee-oo",
+  "Zuyd": { "piper": "zuid", "elevenlabs": "Zuid" }
+}
+```
+
+The spoken text changes; the text in the manifest (for captions) stays as written.
+
+**Output**, made by `generate_voiceover`:
+
+```
+public/voiceover/piper/<id>.wav
+public/voiceover/elevenlabs/<id>.mp3
+public/voiceover/manifest.json      the active take
+```
+
+`manifest.json` lists per scene: `id`, `text` (as written), `spoken` (after the pronunciation list) and `file` (relative to `public/`, for `staticFile()`). Tell Remotion that each scene lasts as long as its audio, so a new take or a changed sentence reflows the timing without manual work.
+
+## Test voice: Piper
+
+1. `make_samples` with engine `piper`, voices `["alex", "pim"]`, one short sentence from the script, and `out_dir` a `samples` folder in the project.
+2. Show both samples so the user can play them, and let the user choose. Offer a slower or faster tempo (`length_scale`, for example 1.1 or 0.9).
+3. `generate_voiceover` with engine `piper` and the chosen voice.
+
+## Final voice: ElevenLabs
+
+1. Check `status`. No key: see [setup.md](setup.md). Free tier: mention its limits before spending credits on the whole script.
+2. Find voices: `list_elevenlabs_voices` for the account, or with `library: true` (language `nl`) for the public library. Each has a `preview_url`.
+3. Make samples of 2 or 3 candidates with `make_samples`, with a sentence from the script, and let the user choose. A library voice must be added first with `add_library_voice`.
+4. `generate_voiceover` with engine `elevenlabs` and the voice id. It passes the neighboring scenes' text, so the voice stays consistent across scenes. Use the same `seed` for every run of one video.
+5. Save the chosen voice in the house style if the user wants to reuse it.
+
+## Changing afterwards
+
+- After editing the script or the pronunciation list, run `generate_voiceover` again with the same engine and voice. Only scenes whose spoken text or settings changed are made again. The tool reports which.
+- A scene sounds wrong without any text change: run again with `redo: ["<id>"]` for a new take of only that scene.
+- Changing voice or settings remakes every scene of that engine.
+
+## Credits
+
+A free ElevenLabs account requires crediting ElevenLabs and allows only non-commercial use. Add the credit to the outro or the description when the final take was made with a free account.

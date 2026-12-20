@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "voiceover": {
+      "command": "sh",
+      "args": ["./mcp/start.sh"],
+      "cwd": ".",
+      "env_vars": ["ELEVENLABS_API_KEY"]
+    }
+  }
+}

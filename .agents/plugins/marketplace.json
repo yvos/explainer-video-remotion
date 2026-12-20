@@ -1,0 +1,12 @@
+{
+  "name": "explainer-video-remotion",
+  "interface": { "displayName": "Explainer Video Remotion" },
+  "plugins": [
+    {
+      "name": "explainer-video-remotion",
+      "source": { "source": "local", "path": "./" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Creativity"
+    }
+  ]
+}
