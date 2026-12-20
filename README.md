@@ -23,9 +23,24 @@ De officiële Remotion-plugin (`remotion@remotion`) komt automatisch mee. De Ele
 
 ## Installeren in Codex
 
-1. Voeg deze map toe als pluginmarketplace (`.agents/plugins/marketplace.json`) en installeer `explainer-video-remotion`.
-2. Installeer de Remotion-skills met `npx skills add remotion-dev/skills -a codex`.
-3. Zet voor de definitieve stem `ELEVENLABS_API_KEY` in je omgeving, bijvoorbeeld in `~/.zshrc`, en start Codex opnieuw.
+Voer in de terminal uit:
+
+```bash
+# 1. Remotion-skills (de officiële Remotion-plugin is er alleen voor Claude Code)
+npx skills add remotion-dev/skills -g -a codex
+
+# 2. Deze plugin
+codex plugin marketplace add yvos/explainer-video-remotion
+codex plugin add explainer-video-remotion@explainer-video-remotion
+```
+
+Wil je later de definitieve stem van ElevenLabs gebruiken, zet dan je sleutel in `~/.zshrc` en start Codex opnieuw:
+
+```bash
+export ELEVENLABS_API_KEY="..."
+```
+
+Zonder sleutel werk je met Piper.
 
 ## Wat je nodig hebt
 
