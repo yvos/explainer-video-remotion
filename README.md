@@ -50,4 +50,4 @@ Zonder sleutel werk je met Piper.
 
 ## Gebruik
 
-Zeg bijvoorbeeld: *"Maak met Remotion een uitlegvideo over hoe je je aanmeldt voor de cursus."*
+Zeg bijvoorbeeld: *"Ik wil met Remotion een film maken"* of *"Maak met Remotion een uitlegvideo over hoe je je aanmeldt voor de cursus."*

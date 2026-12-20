@@ -1,6 +1,6 @@
 ---
-name: uitlegvideo
-description: Make an explainer video (uitlegvideo, uitlegfilm) with voice-over in Remotion. Use when the user wants to make an explainer or uitlegvideo with Remotion, wants a free test voice (Piper) and a final ElevenLabs voice, wants to set up or reuse a house style (huisstijl) for Remotion videos, or wants to change the pronunciation or voice of such a video afterwards. The official Remotion skills build the video; this skill adds the questions, the house style and the voice.
+name: explainer-video-remotion
+description: Start here for ANY request to make a new video, film, filmpje, clip, animation or explainer (uitlegvideo, uitlegfilm) with Remotion, in any language, for example "ik wil met remotion een film maken" or "make a video with Remotion". Load this skill BEFORE remotion-create or remotion-best-practices when a new video is requested: it asks the questions first (topic, goal, audience, house style, visual style, voice) and then hands the building to the official Remotion skills itself. Also use it to set up or reuse a house style (huisstijl) for Remotion videos, for a voice-over with the free Piper test voice (Alex, Pim) or ElevenLabs, and to change the pronunciation, text or voice of such a video afterwards. Not for editing code of an existing Remotion video without voice-over: that goes to the Remotion skills directly.
 ---
 
 # Explainer video with Remotion
