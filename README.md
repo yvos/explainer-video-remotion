@@ -6,6 +6,7 @@ Uitlegvideo's met voice-over, gemaakt door de officiële Remotion-skills. Deze p
 - **Huisstijl:** de eerste keer leg je samen een huisstijl vast. Volgende keren kies je een bewaarde huisstijl. Huisstijlen staan in `~/ExplainerVideoRemotion/huisstijlen/`.
 - **Voice-over:**
   - een gratis teststem met Piper (Alex of Pim)
+  - een lokale stem met [VoiceStudio](https://voicestudio.sh): gratis, op je eigen computer, ook met je eigen of een ontworpen stem
   - een definitieve stem met ElevenLabs
   - een uitspraaklijst die je achteraf nog kunt aanpassen; alleen de scènes die veranderen, worden opnieuw ingesproken
 
@@ -46,6 +47,7 @@ Zonder sleutel werk je met Piper.
 
 - Node.js, Git en [uv](https://docs.astral.sh/uv/).
 - Piper installeert de plugin zelf bij de eerste keer, met Python 3.12. Dat is ongeveer 150 MB.
+- Optioneel [VoiceStudio](https://github.com/debpalash/VoiceStudio/releases/latest) voor een lokale stem. Op een Mac met Homebrew kan de plugin het voor je installeren. Daarna open je de app één keer en download je het spraakmodel. De plugin zet ook de MCP-server van VoiceStudio klaar, voor Claude Code, Codex of T3 Code. Let op: het standaardmodel mag je alleen niet-commercieel gebruiken.
 - Voor de definitieve stem een ElevenLabs-account. Met een gratis account kun je maar een beperkt aantal tekens per maand gebruiken, alleen niet-commercieel, en moet je ElevenLabs vermelden.
 
 ## Gebruik

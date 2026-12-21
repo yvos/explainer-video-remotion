@@ -8,7 +8,7 @@
     {
       "name": "explainer-video-remotion",
       "source": "./",
-      "description": "Explainer videos with voice-over on top of the official Remotion plugin: questions, house style, Piper test voice, ElevenLabs final voice.",
+      "description": "Explainer videos with voice-over on top of the official Remotion plugin: questions, house style, Piper test voice, VoiceStudio local voice, ElevenLabs final voice.",
       "category": "productivity",
       "license": "Apache-2.0"
     }

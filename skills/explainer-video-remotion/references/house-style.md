@@ -31,7 +31,7 @@ voorbeelden/     approved stills (the chosen visual direction)
   },
   "logo": { "main": "logo/...", "light": "logo/...", "rules": "e.g. not smaller than 120 px wide" },
   "tone": { "address": "je | u", "register": "friendly | formal | light", "notes": "" },
-  "voice": { "piper": "alex | pim", "elevenlabs": { "voice_id": "", "name": "", "model": "" } },
+  "voice": { "piper": "alex | pim", "voicestudio": { "voice": "", "seed": 0, "speed": 1.0, "instruct": "" }, "elevenlabs": { "voice_id": "", "name": "", "model": "" } },
   "sound": { "sfx": "none | subtle | clear", "music": "" },
   "visual_direction": { "summary": "", "stills": ["voorbeelden/..."] },
   "fixed_parts": { "intro": "", "outro": "", "credits": "" },

@@ -1,7 +1,7 @@
 {
   "name": "explainer-video-remotion",
-  "description": "Explainer videos with voice-over, built by the official Remotion skills. Adds the questions, a reusable house style, a free Piper test voice and the final ElevenLabs voice.",
-  "version": "0.1.0",
+  "description": "Explainer videos with voice-over, built by the official Remotion skills. Adds the questions, a reusable house style, a free Piper test voice, a local VoiceStudio voice and the final ElevenLabs voice.",
+  "version": "0.2.0",
   "license": "Apache-2.0",
   "keywords": [
     "remotion",
@@ -10,6 +10,7 @@
     "uitlegvideo",
     "voice-over",
     "piper",
+    "voicestudio",
     "elevenlabs",
     "house-style"
   ],
@@ -17,7 +18,7 @@
   "mcpServers": "./.codex-mcp.json",
   "interface": {
     "displayName": "Explainer Video Remotion",
-    "shortDescription": "Explainer videos with Remotion, Piper and ElevenLabs",
+    "shortDescription": "Explainer videos with Remotion, Piper, VoiceStudio and ElevenLabs",
     "category": "Creativity",
     "capabilities": [
       "Read",

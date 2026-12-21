@@ -7,10 +7,12 @@ how the audio is placed, timed and captioned.
 Engines:
   piper       free, offline test voice (Alex or Pim), installed by scripts/install-piper.sh
   elevenlabs  final voice, API key from the plugin's userConfig (ELEVENLABS_API_KEY)
+  voicestudio local voice from the VoiceStudio app (https://voicestudio.sh), through its
+              `voicestudio` terminal command; free, offline, Dutch, own or designed voices
 
 Project files (inside the Remotion project):
   voiceover/script.json      {"language": "nl", "scenes": [{"id": "intro", "text": "..."}]}
-  voiceover/uitspraak.json   {"HBO": "haa-bee-oo", "Zuyd": {"piper": "zuid", "elevenlabs": "Zuid"}}
+  voiceover/uitspraak.json   {"HBO": "haa-bee-oo", "Zuyd": {"piper": "zuid", "elevenlabs": "Zuid", "voicestudio": "Zuid"}}
   public/voiceover/<engine>/<scene-id>.<wav|mp3>
   public/voiceover/<engine>/cache.json
   public/voiceover/manifest.json   the active take, read by the Remotion composition
@@ -22,6 +24,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import urllib.error
@@ -29,7 +32,7 @@ import urllib.parse
 import urllib.request
 
 SERVER_NAME = "voiceover"
-SERVER_VERSION = "0.1.0"
+SERVER_VERSION = "0.2.0"
 API = "https://api.elevenlabs.io"
 DEFAULT_MODEL = "eleven_multilingual_v2"
 
@@ -84,6 +87,60 @@ def piper_say(text, voice, out_path, length_scale=None, sentence_silence=None):
     r = subprocess.run(cmd, input=text.encode("utf-8"), capture_output=True)
     if r.returncode != 0 or not os.path.exists(out_path):
         raise RuntimeError("Piper failed: " + r.stderr.decode("utf-8", "replace")[-800:])
+
+
+# ---------- VoiceStudio ----------
+
+VOICESTUDIO_APP_CLI = "/Applications/VoiceStudio.app/Contents/Resources/cli/voicestudio"
+VOICESTUDIO_DOWNLOAD = "https://github.com/debpalash/VoiceStudio/releases/latest"
+ENGINES = ("piper", "elevenlabs", "voicestudio")
+EXT = {"piper": "wav", "elevenlabs": "mp3", "voicestudio": "wav"}
+
+
+def voicestudio_cli():
+    """Path of the `voicestudio` terminal command, or None when VoiceStudio is not installed."""
+    for c in (os.environ.get("VOICESTUDIO_CLI"), shutil.which("voicestudio"),
+              os.path.expanduser("~/.local/bin/voicestudio"), VOICESTUDIO_APP_CLI,
+              os.path.expanduser("~" + VOICESTUDIO_APP_CLI)):
+        if c and os.path.isfile(c) and os.access(c, os.X_OK):
+            return c
+    return None
+
+
+def vs_run(args, timeout=900):
+    cli = voicestudio_cli()
+    if not cli:
+        raise RuntimeError(f"VoiceStudio is not installed. Download: {VOICESTUDIO_DOWNLOAD}")
+    r = subprocess.run([cli, "--json", *args], capture_output=True, timeout=timeout)
+    out = r.stdout.decode("utf-8", "replace").strip()
+    if r.returncode != 0:
+        err = (r.stderr.decode("utf-8", "replace") or out).strip()
+        raise RuntimeError("VoiceStudio: " + err[-800:])
+    return json.loads(out) if out else {}
+
+
+def vs_say(text, voice, out_path, language=None, speed=None, seed=None, instruct=None):
+    """Speaks text with a saved VoiceStudio voice (name or id) into a WAV file."""
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    tmp = out_path + ".txt"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+    args = ["speak", "--voice", voice, "--text-file", tmp, "-o", out_path, "--overwrite"]
+    if language:
+        args += ["--language", language]
+    if speed:
+        args += ["--speed", str(speed)]
+    if seed is not None:
+        args += ["--seed", str(seed)]
+    if instruct:
+        args += ["--instruct", instruct]
+    try:
+        vs_run(args)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+    if not os.path.exists(out_path):
+        raise RuntimeError("VoiceStudio made no audio file")
 
 
 # ---------- ElevenLabs ----------
@@ -169,7 +226,17 @@ def tool_status(args):
         "piper_installed": os.path.exists(os.path.join(piper_dir(), ".venv", "bin", "python")),
         "piper_voices": voices,
         "elevenlabs_key_set": bool(api_key()),
+        "voicestudio_installed": bool(voicestudio_cli()),
     }
+    if out["voicestudio_installed"]:
+        try:
+            st = vs_run(["status"], timeout=30)
+            out["voicestudio"] = {"running": st.get("running"), "url": st.get("url"),
+                                  "version": st.get("version"), "engine": st.get("engine")}
+        except Exception as e:
+            out["voicestudio_error"] = str(e)
+    else:
+        out["voicestudio_download"] = VOICESTUDIO_DOWNLOAD
     if out["elevenlabs_key_set"]:
         try:
             sub = el_request("GET", "/v1/user/subscription")
@@ -209,6 +276,15 @@ def tool_list_elevenlabs_voices(args):
     } for v in res.get("voices", [])]
 
 
+def tool_list_voicestudio_voices(args):
+    res = vs_run(["voices", "list"], timeout=60)
+    return [{
+        "name": v.get("name"), "id": v.get("id"), "kind": v.get("kind"),
+        "language": v.get("language"), "description": (v.get("description") or "")[:200],
+        "demo": bool(v.get("is_demo")),
+    } for v in (res if isinstance(res, list) else res.get("voices", []))]
+
+
 def tool_add_library_voice(args):
     owner, vid = args["public_owner_id"], args["voice_id"]
     name = args.get("name") or vid
@@ -230,8 +306,12 @@ def tool_make_samples(args):
         elif engine == "elevenlabs":
             path = os.path.join(out_dir, f"elevenlabs-{label}.mp3")
             el_say(text, voice, path, args.get("model"), args.get("voice_settings"))
+        elif engine == "voicestudio":
+            path = os.path.join(out_dir, f"voicestudio-{label}.wav")
+            vs_say(text, voice, path, args.get("language", "nl"), args.get("speed"),
+                   args.get("seed"), args.get("instruct"))
         else:
-            raise RuntimeError("engine must be piper or elevenlabs")
+            raise RuntimeError("engine must be piper, elevenlabs or voicestudio")
         made.append({"voice": voice, "file": path})
     return made
 
@@ -240,8 +320,8 @@ def tool_generate_voiceover(args):
     project = os.path.abspath(os.path.expanduser(args["project_dir"]))
     engine = args["engine"]
     voice = args["voice"]
-    if engine not in ("piper", "elevenlabs"):
-        raise RuntimeError("engine must be piper or elevenlabs")
+    if engine not in ENGINES:
+        raise RuntimeError("engine must be piper, elevenlabs or voicestudio")
 
     script = read_json(os.path.join(project, "voiceover", "script.json"))
     if not script or not script.get("scenes"):
@@ -257,6 +337,10 @@ def tool_generate_voiceover(args):
         "voice_settings": args.get("voice_settings"),
         "seed": args.get("seed"),
     }
+    if engine == "voicestudio":
+        settings["language"] = script.get("language") or "nl"
+        settings["speed"] = args.get("speed")
+        settings["instruct"] = args.get("instruct")
 
     take_dir = os.path.join(project, "public", "voiceover", engine)
     os.makedirs(take_dir, exist_ok=True)
@@ -264,7 +348,7 @@ def tool_generate_voiceover(args):
     cache = read_json(cache_path, {})
     redo = set(args.get("redo") or [])
     force = bool(args.get("force"))
-    ext = "wav" if engine == "piper" else "mp3"
+    ext = EXT[engine]
 
     scenes = script["scenes"]
     spoken = [apply_pronunciation(s["text"], lexicon, engine) for s in scenes]
@@ -282,6 +366,9 @@ def tool_generate_voiceover(args):
             log(f"voiceover: {engine} {sid}")
             if engine == "piper":
                 piper_say(spoken[i], voice, file_abs, settings["length_scale"], settings["sentence_silence"])
+            elif engine == "voicestudio":
+                vs_say(spoken[i], voice, file_abs, settings["language"], settings["speed"],
+                       settings["seed"], settings["instruct"])
             else:
                 el_say(spoken[i], voice, file_abs, settings["model"], settings["voice_settings"],
                        spoken[i - 1] if i > 0 else None,
@@ -303,7 +390,7 @@ def tool_generate_voiceover(args):
 
 
 TOOLS = {
-    "status": (tool_status, "Reports whether Piper and its voices are installed and whether an ElevenLabs key is set (with credits used and limit).", {
+    "status": (tool_status, "Reports whether Piper and its voices are installed, whether an ElevenLabs key is set (with credits used and limit) and whether VoiceStudio is installed and running.", {
         "type": "object", "properties": {}}),
     "list_elevenlabs_voices": (tool_list_elevenlabs_voices, "Lists ElevenLabs voices in the user's account, or with library=true searches the public voice library (default language nl). Each voice has a preview_url to listen to.", {
         "type": "object", "properties": {
@@ -311,12 +398,18 @@ TOOLS = {
             "library": {"type": "boolean", "description": "Search the public voice library instead of the account."},
             "language": {"type": "string", "description": "Library only. Default nl."},
             "limit": {"type": "integer"}}}),
+    "list_voicestudio_voices": (tool_list_voicestudio_voices, "Lists the voices saved in the user's VoiceStudio app (cloned, designed and demo voices). Use a voice's name or id as the voice for engine voicestudio.", {
+        "type": "object", "properties": {}}),
     "add_library_voice": (tool_add_library_voice, "Adds a voice from the public ElevenLabs library to the user's account, so it can be used for speech.", {
         "type": "object", "required": ["public_owner_id", "voice_id"], "properties": {
             "public_owner_id": {"type": "string"}, "voice_id": {"type": "string"}, "name": {"type": "string"}}}),
-    "make_samples": (tool_make_samples, "Speaks the same short text with several voices, so the user can compare them. Piper voices: alex, pim. ElevenLabs: voice ids.", {
+    "make_samples": (tool_make_samples, "Speaks the same short text with several voices, so the user can compare them. Piper voices: alex, pim. ElevenLabs: voice ids. VoiceStudio: saved voice names or ids.", {
         "type": "object", "required": ["engine", "voices", "text", "out_dir"], "properties": {
-            "engine": {"type": "string", "enum": ["piper", "elevenlabs"]},
+            "engine": {"type": "string", "enum": list(ENGINES)},
+            "language": {"type": "string", "description": "VoiceStudio only. Default nl."},
+            "speed": {"type": "number", "description": "VoiceStudio only. 0.5-2.0, default 1.0."},
+            "seed": {"type": "integer", "description": "VoiceStudio only."},
+            "instruct": {"type": "string", "description": "VoiceStudio only. Style instruction, such as 'calm narrator'."},
             "voices": {"type": "array", "items": {"type": "string"}},
             "text": {"type": "string"},
             "out_dir": {"type": "string", "description": "Absolute folder for the sample files."},
@@ -326,15 +419,17 @@ TOOLS = {
     "generate_voiceover": (tool_generate_voiceover, "Speaks voiceover/script.json of a Remotion project, one audio file per scene, after applying voiceover/uitspraak.json. Only scenes whose spoken text or voice settings changed are made again. Writes public/voiceover/manifest.json, the take the composition plays.", {
         "type": "object", "required": ["project_dir", "engine", "voice"], "properties": {
             "project_dir": {"type": "string", "description": "Absolute path of the Remotion project."},
-            "engine": {"type": "string", "enum": ["piper", "elevenlabs"]},
-            "voice": {"type": "string", "description": "Piper: alex or pim. ElevenLabs: voice id."},
+            "engine": {"type": "string", "enum": list(ENGINES)},
+            "voice": {"type": "string", "description": "Piper: alex or pim. ElevenLabs: voice id. VoiceStudio: saved voice name or id."},
             "redo": {"type": "array", "items": {"type": "string"}, "description": "Scene ids to make again even if unchanged, for a new take. Changed scenes are always made."},
             "force": {"type": "boolean", "description": "Make every scene again."},
             "model": {"type": "string", "description": f"ElevenLabs model. Default {DEFAULT_MODEL}."},
             "length_scale": {"type": "number", "description": "Piper only. >1 slower, <1 faster."},
             "sentence_silence": {"type": "number", "description": "Piper only. Seconds of silence after each sentence."},
             "voice_settings": {"type": "object", "description": "ElevenLabs voice_settings, such as stability, similarity_boost, style, speed."},
-            "seed": {"type": "integer", "description": "ElevenLabs only. Same seed gives more consistent takes."}}}),
+            "seed": {"type": "integer", "description": "ElevenLabs and VoiceStudio. Same seed gives more consistent takes."},
+            "speed": {"type": "number", "description": "VoiceStudio only. 0.5-2.0, default 1.0."},
+            "instruct": {"type": "string", "description": "VoiceStudio only. Style instruction, such as 'calm narrator'."}}}),
 }
 
 

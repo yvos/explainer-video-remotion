@@ -21,7 +21,7 @@ Remotion has no text-to-speech skill, so this plugin supplies the audio through 
 ```json
 {
   "HBO": "haa-bee-oo",
-  "Zuyd": { "piper": "zuid", "elevenlabs": "Zuid" }
+  "Zuyd": { "piper": "zuid", "elevenlabs": "Zuid", "voicestudio": "Zuid" }
 }
 ```
 
@@ -32,6 +32,7 @@ The spoken text changes; the text in the manifest (for captions) stays as writte
 ```
 public/voiceover/piper/<id>.wav
 public/voiceover/elevenlabs/<id>.mp3
+public/voiceover/voicestudio/<id>.wav
 public/voiceover/manifest.json      the active take
 ```
 
@@ -42,6 +43,15 @@ public/voiceover/manifest.json      the active take
 1. `make_samples` with engine `piper`, voices `["alex", "pim"]`, one short sentence from the script, and `out_dir` a `samples` folder in the project.
 2. Show both samples so the user can play them, and let the user choose. Offer a slower or faster tempo (`length_scale`, for example 1.1 or 0.9).
 3. `generate_voiceover` with engine `piper` and the chosen voice.
+
+## Local voice: VoiceStudio
+
+Free and local, good for Dutch, and it can be the final voice too. It can use the user's own (cloned) voice or a designed voice. Setup and rules (licence, consent): [voicestudio.md](voicestudio.md).
+
+1. Check `status`: `voicestudio_installed` and `voicestudio.running`. Missing: offer the setup in [voicestudio.md](voicestudio.md).
+2. `list_voicestudio_voices`, then `make_samples` with engine `voicestudio` and 2 or 3 voices. Let the user choose. No suitable voice: see [voicestudio.md](voicestudio.md) (own recording or a designed voice).
+3. `generate_voiceover` with engine `voicestudio`, the voice name or id and a fixed `seed`. Optional: `speed`, `instruct`.
+4. For a commercial video, check the speech model's licence first: the default model is non-commercial only.
 
 ## Final voice: ElevenLabs
 

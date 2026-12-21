@@ -1,7 +1,7 @@
 {
   "name": "explainer-video-remotion",
-  "description": "Explainer videos with voice-over, built by the official Remotion skills. Adds only what Remotion has no skill for: the questions up front, a reusable house style, a free Piper test voice (Alex or Pim) and the final ElevenLabs voice, with a pronunciation list you can change afterwards.",
-  "version": "0.1.0",
+  "description": "Explainer videos with voice-over, built by the official Remotion skills. Adds only what Remotion has no skill for: the questions up front, a reusable house style, a free Piper test voice (Alex or Pim), a local VoiceStudio voice and the final ElevenLabs voice, with a pronunciation list you can change afterwards.",
+  "version": "0.2.0",
   "license": "Apache-2.0",
   "keywords": [
     "remotion",
@@ -10,6 +10,7 @@
     "uitlegvideo",
     "voice-over",
     "piper",
+    "voicestudio",
     "elevenlabs",
     "house-style"
   ],

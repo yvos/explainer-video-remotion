@@ -10,6 +10,7 @@ Run once per computer. Afterwards, call the `status` tool of the `voiceover` MCP
 | Data folder (`<data>`) | `${CLAUDE_PLUGIN_DATA}` | `~/.local/share/explainer-video-remotion` |
 | Remotion skills | plugin `remotion@remotion` (installed with this plugin) | `npx skills add remotion-dev/skills -a codex` |
 | ElevenLabs key | plugin option (credential store) | environment variable `ELEVENLABS_API_KEY` |
+| VoiceStudio MCP server | `claude mcp add` | `~/.codex/config.toml` |
 
 If a `${...}` variable below is not filled in, you are not in Claude Code: use the Codex column.
 
@@ -39,7 +40,13 @@ sh "<root>/scripts/install-piper.sh" "<data>"
 
 It installs Piper with Python 3.12 (the newest Python has no onnxruntime wheels yet) and only the voices Alex and Pim, in the plugin's data folder. It takes a minute and about 150 MB. Running it again skips what exists.
 
-## 4. ElevenLabs (final voice)
+## 4. VoiceStudio (local voice, optional)
+
+If `status` shows `voicestudio_installed: false`, mention once that VoiceStudio is a free local alternative with good Dutch voices, including the user's own voice, and ask whether they want it. Yes: follow [voicestudio.md](voicestudio.md) (install, then add its MCP server). No or later: go on; Piper and ElevenLabs work without it.
+
+If it is installed but its MCP server is missing in this agent, add it as described in [voicestudio.md](voicestudio.md), step 3.
+
+## 5. ElevenLabs (final voice)
 
 The key is a plugin option in Claude Code (kept in its credential store) and an environment variable in Codex; never in a project file or in the conversation. Never ask the user to paste the key into the chat.
 
