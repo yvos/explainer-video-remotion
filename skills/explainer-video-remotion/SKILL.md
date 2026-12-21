@@ -1,6 +1,6 @@
 ---
 name: explainer-video-remotion
-description: Start here for ANY request to make a new video, film, filmpje, clip, animation or explainer (uitlegvideo, uitlegfilm) with Remotion, in any language, for example "ik wil met remotion een film maken" or "make a video with Remotion". Load this skill BEFORE remotion-create or remotion-best-practices when a new video is requested: it asks the questions first (topic, goal, audience, house style, visual style, voice) and then hands the building to the official Remotion skills itself. Also use it to set up or reuse a house style (huisstijl) for Remotion videos, for a voice-over with the free Piper test voice (Alex, Pim), a local VoiceStudio voice (own, cloned or designed) or ElevenLabs, and to change the pronunciation, text or voice of such a video afterwards. Not for editing code of an existing Remotion video without voice-over: that goes to the Remotion skills directly.
+description: Start here for ANY request to make a new video, film, filmpje, clip, animation or explainer (uitlegvideo, uitlegfilm) with Remotion, in any language, for example "ik wil met remotion een film maken" or "make a video with Remotion". Load this skill BEFORE remotion-create or remotion-best-practices when a new video is requested: it asks the questions first (topic, goal, audience, house style, visual style, voice) and then hands the building to the official Remotion skills itself. Also use it to set up or reuse a house style (huisstijl) for Remotion videos, for a voice-over with a local VoiceStudio voice (default; own, cloned or designed), ElevenLabs, or Piper as fallback, and to change the pronunciation, text or voice of such a video afterwards. Not for editing code of an existing Remotion video without voice-over: that goes to the Remotion skills directly.
 ---
 
 # Explainer video with Remotion
@@ -20,10 +20,10 @@ What this skill adds, because Remotion has no skill for it:
 
 | Adds | Where |
 |---|---|
-| Setup check: Remotion plugin, Piper, VoiceStudio, ElevenLabs key | [setup.md](references/setup.md) |
+| Setup check: Remotion plugin, VoiceStudio, ElevenLabs key, Piper only as fallback | [setup.md](references/setup.md) |
 | The questions before building | [questions.md](references/questions.md) |
 | A house style that is saved and reused | [house-style.md](references/house-style.md) |
-| Voice-over: Piper test voice, VoiceStudio local voice, ElevenLabs final voice, pronunciation list | [voice.md](references/voice.md) |
+| Voice-over: VoiceStudio (default, test and final), ElevenLabs final voice, Piper fallback, pronunciation list | [voice.md](references/voice.md) |
 | VoiceStudio: install, MCP server for Claude Code, Codex and T3 Code, use | [voicestudio.md](references/voicestudio.md) |
 
 Speak the user's language (usually Dutch). Use the `AskUserQuestion` tool for choices where it is available.
@@ -40,7 +40,7 @@ Copy this checklist and keep it current:
 - [ ] 5. Visual style chosen from Remotion stills
 - [ ] 6. Material gathered
 - [ ] 7. Script and pronunciation list approved
-- [ ] 8. Test voice chosen, scenes built with Piper voice-over
+- [ ] 8. Voice chosen, scenes built with VoiceStudio voice-over
 - [ ] 9. Final voice (VoiceStudio or ElevenLabs), captions, render
 ```
 
@@ -63,17 +63,17 @@ Let Remotion make 2 or 3 visual directions of **the same scene** as stills, buil
 Ask the material questions from [questions.md](references/questions.md). Put supplied files where Remotion's skills say assets go.
 
 ### 7. Script and pronunciation
-Write the script per scene in `voiceover/script.json` and the pronunciation list in `voiceover/uitspraak.json` ([voice.md](references/voice.md)). Show the script readably and get approval. Tell the user that **pronunciation and text can still be changed afterwards**: only the affected scenes are spoken again, and the timing follows.
+Write the script per scene in `voiceover/script.json` and the pronunciation list in `voiceover/uitspraak.json`, following "Writing for the voice" in [voice.md](references/voice.md): numbers, dates, codes and names go in the list before the first take. Show the script readably and get approval. Tell the user that **pronunciation and text can still be changed afterwards**: only the affected scenes are spoken again, and the timing follows.
 
 ### 8. Test voice and building
-- Play the Piper samples of Alex and Pim and let the user choose ([voice.md](references/voice.md)).
-- Generate the voice-over with `generate_voiceover` (engine `piper`).
+- VoiceStudio is the default voice ([voice.md](references/voice.md)). Make samples of 2 or 3 VoiceStudio voices (the user's own clone first, if there is one) and let the user choose.
+- Generate the voice-over with `generate_voiceover` (engine `voicestudio`, a fixed `seed`). When the user wants to hear only part first, speak those scenes first.
+- Only if VoiceStudio is not installed and the user does not want it: use Piper as a fallback test voice ([setup.md](references/setup.md), Piper).
 - Ask about animation sounds (default: subtle). Remotion's `sfx.md` decides how they are added.
 - Remotion builds the scenes. Tell Remotion: one audio file per scene is listed in `public/voiceover/manifest.json`, and each scene should last as long as its audio. How to do that is Remotion's call (see `calculate-metadata.md` in `remotion-markup`).
 
 ### 9. Final
-- Ask which final voice: VoiceStudio (local and free, also the user's own or a designed voice) or ElevenLabs (paid). Let the user choose a voice from samples ([voice.md](references/voice.md)).
-- Generate again with engine `voicestudio` or `elevenlabs`. The manifest now points to the new take; the scenes follow its durations.
+- The VoiceStudio take is normally the final voice. Ask only whether the user wants ElevenLabs (paid) instead; then let them choose from samples ([voice.md](references/voice.md)) and generate again with engine `elevenlabs`. The manifest points to the latest take; the scenes follow its durations.
 - Captions: switchable by default (a subtitle track plus `.srt` and `.vtt` files), not burned in, unless the user asks otherwise. Follow `remotion-captions`; the manifest has the exact text of every scene.
 - Ask the delivery questions from [questions.md](references/questions.md), then render with `remotion-render`.
 

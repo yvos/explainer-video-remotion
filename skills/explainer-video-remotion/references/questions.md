@@ -34,14 +34,14 @@ Questions marked ★ are always asked.
 
 ## Round 6: sound
 
-- **Test voice:** Alex or Pim (Piper), or a VoiceStudio voice if installed, from the samples.
+- **Voice:** a VoiceStudio voice from samples, the user's own clone first if there is one. Piper (Alex or Pim) only when VoiceStudio is not available.
 - **Animation sounds:** none, subtle (default) or clearly audible. Use only sounds that suit an explainer; Remotion's `sfx.md` lists them. Leave out the meme sounds.
 - **Background music:** yes or no, and which mood. Default: no.
 - **Speed:** decide after the samples, not before.
 
 ## Round 7: final and delivery
 
-- **Final voice:** a VoiceStudio voice (local, free, also the user's own) or an ElevenLabs voice, from samples.
+- **Final voice:** the VoiceStudio take, unless the user wants ElevenLabs (paid) instead.
 - **Captions:** default switchable (subtitle track plus `.srt` and `.vtt`), not burned in.
 - **File:** default `.mp4`, 1080p. A separate thumbnail or poster too?
 - **Other versions:** another language, or a short version for social media?

@@ -27,6 +27,19 @@ Remotion has no text-to-speech skill, so this plugin supplies the audio through 
 
 The spoken text changes; the text in the manifest (for captions) stays as written.
 
+## Writing for the voice
+
+Most pronunciation problems are solved in the text, before any setting. Write the script to be heard, then let `voiceover/uitspraak.json` handle the words that still go wrong.
+
+- **Write numbers, dates and abbreviations out** in the spoken text: "19 april" as "negentien april", "2027" as "twintig zevenentwintig", "5.3" as "vijf punt drie", "142" as "honderdtweeënveertig". Check every number and date in the script, not only the ones that sounded wrong once.
+- **Spell names and terms phonetically** in `voiceover/uitspraak.json`: "Moodle" as "Moedl", "H5P" as "haa-vijf-pee", "DLO" as "dee-el-oo".
+- **Steer stress with an accent** ("Avétika") and syllables with hyphens ("ac-cep-ta-tie-om-ge-ving"). Split long compounds when the voice swallows them.
+- **Use punctuation for pauses:** a comma gives a short pause, a full stop a longer one. Split a long sentence when the voice rushes or stumbles.
+- **Change the word** when a term stays hard after two tries: choose a synonym the voice speaks well, with the user's approval of the changed script.
+- **Codes and file names** ("01A", "#CleanUp") always need an entry: "nul één A".
+
+When the user hears a word wrong, add it to `voiceover/uitspraak.json` and speak only the affected scene or passage again.
+
 **Output**, made by `generate_voiceover`:
 
 ```
@@ -38,22 +51,24 @@ public/voiceover/manifest.json      the active take
 
 `manifest.json` lists per scene: `id`, `text` (as written), `spoken` (after the pronunciation list) and `file` (relative to `public/`, for `staticFile()`). Tell Remotion that each scene lasts as long as its audio, so a new take or a changed sentence reflows the timing without manual work.
 
-## Test voice: Piper
+## Default voice: VoiceStudio
 
-1. `make_samples` with engine `piper`, voices `["alex", "pim"]`, one short sentence from the script, and `out_dir` a `samples` folder in the project.
-2. Show both samples so the user can play them, and let the user choose. Offer a slower or faster tempo (`length_scale`, for example 1.1 or 0.9).
-3. `generate_voiceover` with engine `piper` and the chosen voice.
-
-## Local voice: VoiceStudio
-
-Free and local, good for Dutch, and it can be the final voice too. It can use the user's own (cloned) voice or a designed voice. Setup and rules (licence, consent): [voicestudio.md](voicestudio.md).
+The default for testing and for the final take. Free and local, good for Dutch. It can use the user's own (cloned) voice or a designed voice. Setup and rules (licence, consent): [voicestudio.md](voicestudio.md).
 
 1. Check `status`: `voicestudio_installed` and `voicestudio.running`. Missing: offer the setup in [voicestudio.md](voicestudio.md).
 2. `list_voicestudio_voices`, then `make_samples` with engine `voicestudio` and 2 or 3 voices. Let the user choose. No suitable voice: see [voicestudio.md](voicestudio.md) (own recording or a designed voice).
 3. `generate_voiceover` with engine `voicestudio`, the voice name or id and a fixed `seed`. Optional: `speed`, `instruct`.
 4. For a commercial video, check the speech model's licence first: the default model is non-commercial only.
 
-## Final voice: ElevenLabs
+## Fallback test voice: Piper
+
+Only when VoiceStudio is not installed and the user does not want it (see [setup.md](setup.md), Piper).
+
+1. `make_samples` with engine `piper`, voices `["alex", "pim"]`, one short sentence from the script, and `out_dir` a `samples` folder in the project.
+2. Show both samples so the user can play them, and let the user choose. Offer a slower or faster tempo (`length_scale`, for example 1.1 or 0.9).
+3. `generate_voiceover` with engine `piper` and the chosen voice.
+
+## Final voice: ElevenLabs (optional)
 
 1. Check `status`. No key: see [setup.md](setup.md). Free tier: mention its limits before spending credits on the whole script.
 2. Find voices: `list_elevenlabs_voices` for the account, or with `library: true` (language `nl`) for the public library. Each has a `preview_url`.

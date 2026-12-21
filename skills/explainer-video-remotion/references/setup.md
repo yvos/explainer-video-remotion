@@ -32,7 +32,19 @@ If it is not:
 
 Never copy Remotion skills into this plugin or edit them. Update them with their own installer, so the user always has Remotion's latest guidance.
 
-## 3. Piper (free test voice)
+## 3. VoiceStudio (default voice)
+
+VoiceStudio is the default voice, for testing and as the final voice: free, local, good Dutch, and it can use the user's own (cloned) voice.
+
+- `status` shows `voicestudio_installed: true` and `voicestudio.running: true`: ready. Do not install Piper.
+- Installed but not running: ask the user to open VoiceStudio once (see [voicestudio.md](voicestudio.md), step 1).
+- Not installed: propose installing it ([voicestudio.md](voicestudio.md), step 2). It needs a few steps in the app, so ask first.
+
+If it is installed but its MCP server is missing in this agent, add it as described in [voicestudio.md](voicestudio.md), step 3.
+
+## 4. Piper (fallback only)
+
+Install Piper **only** when VoiceStudio is not installed and the user does not want it, or cannot install it now. Never install it alongside a working VoiceStudio.
 
 ```bash
 sh "<root>/scripts/install-piper.sh" "<data>"
@@ -40,17 +52,11 @@ sh "<root>/scripts/install-piper.sh" "<data>"
 
 It installs Piper with Python 3.12 (the newest Python has no onnxruntime wheels yet) and only the voices Alex and Pim, in the plugin's data folder. It takes a minute and about 150 MB. Running it again skips what exists.
 
-## 4. VoiceStudio (local voice, optional)
-
-If `status` shows `voicestudio_installed: false`, mention once that VoiceStudio is a free local alternative with good Dutch voices, including the user's own voice, and ask whether they want it. Yes: follow [voicestudio.md](voicestudio.md) (install, then add its MCP server). No or later: go on; Piper and ElevenLabs work without it.
-
-If it is installed but its MCP server is missing in this agent, add it as described in [voicestudio.md](voicestudio.md), step 3.
-
 ## 5. ElevenLabs (final voice)
 
 The key is a plugin option in Claude Code (kept in its credential store) and an environment variable in Codex; never in a project file or in the conversation. Never ask the user to paste the key into the chat.
 
-- `status` says `elevenlabs_key_set: false`: explain that the final voice needs a key, and that they can start with Piper and add it later.
+- `status` says `elevenlabs_key_set: false`: mention that a key is only needed if they want ElevenLabs instead of VoiceStudio, and that they can add it later. Do not push it.
   - Create a key at https://elevenlabs.io/app/settings/api-keys (permissions: Text to Speech, and Voices read).
   - Claude Code: set it via `/plugin`, choose `explainer-video-remotion`, then configure options. Restart the session after setting it.
   - Codex: the user sets `ELEVENLABS_API_KEY` in their shell profile (for example `~/.zshrc`) themselves and restarts Codex. Do not write the key into a file for them.

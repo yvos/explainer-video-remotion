@@ -1,6 +1,6 @@
 # VoiceStudio
 
-[VoiceStudio](https://voicestudio.sh) is a free desktop app that makes speech on the user's own computer: no account, no credits, nothing sent to a cloud service. It speaks Dutch well, and it can use the user's own cloned voice or a voice designed from a description. Use it as an option next to Piper and ElevenLabs, never as a silent replacement.
+[VoiceStudio](https://voicestudio.sh) is a free desktop app that makes speech on the user's own computer: no account, no credits, nothing sent to a cloud service. It speaks Dutch well, and it can use the user's own cloned voice or a voice designed from a description. It is the default voice of this plugin, for testing and for the final take. ElevenLabs is optional; Piper is only a fallback when VoiceStudio is not available.
 
 This plugin uses VoiceStudio in two ways:
 
@@ -56,6 +56,16 @@ The server only works while VoiceStudio runs, and its tools appear from the next
 - **No suitable voice yet:** the user can record or import their own voice in the app (Voice cloning), or you can design one from a description with VoiceStudio's MCP tools `describe_voice` and `design_voice` (for example "calm Dutch woman, around 40, clear and friendly"). Then make samples again.
 - **Voice-over:** `generate_voiceover` with engine `voicestudio`, the chosen voice name or id, and a fixed `seed` for every run of one video. `speed` (0.5–2.0) and `instruct` (a style such as "calm narrator") are optional. The language comes from `script.json`.
 - **Do not use VoiceStudio's MCP tool `generate_speech` for files.** It returns the audio as base64 in the conversation, which floods the context. The `voiceover` server writes files instead.
+
+## Articulation and delivery
+
+Try these in order; make a short sample after each change and let the user listen.
+
+- **Speed:** 0.9 to 0.95 often makes sounds clearer without sounding slow.
+- **Seed:** another seed gives another variant of the same voice, sometimes with clearer articulation. Choose one and keep it for the whole video.
+- **Instruct:** a short style such as "articulate clearly, calm pace". With a cloned voice it may have little effect: the reference recording usually decides more. Compare the sample length and sound with the plain sample before keeping it.
+- **Another clone of the same speaker:** if the user has several, sample them; one may sound clearer.
+- **A better reference recording:** has the most effect for a clone. 20 to 30 seconds, calm and clearly spoken, no echo, the same microphone and tone as the video. The user records it in the app (Voice cloning).
 
 ## Rules
 
