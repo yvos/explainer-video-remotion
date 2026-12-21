@@ -14,7 +14,7 @@ The official Remotion skills (the plugin `remotion@remotion` in Claude Code, `np
 - This skill gives no instructions about layout, motion, timing or code. If anything here seems to conflict with a Remotion skill, **the Remotion skill wins.**
 - Do not replace something Remotion has with a home-made version: no own caption system, no own sound library, no own scene templates.
 - This skill only supplies **data and files** to Remotion: answers to questions, a house style (colors, fonts, logo, tone) and voice-over audio. What Remotion does with them is Remotion's call.
-- Do not route to the `explainer-video` skill or to HyperFrames. That is a different toolchain.
+- Do not route to the `explainer-video-hyperframes` skill (formerly `explainer-video`) or to HyperFrames. That is a different toolchain.
 
 What this skill adds, because Remotion has no skill for it:
 
